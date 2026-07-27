@@ -6,14 +6,14 @@
 2. Configure separate bag sort and Quick Stack hotkeys, then press the main sort
    key and immediately those keys; each operation must run once. Cooldowns are
    per operation, and spamming a single key must still be rejected within its cooldown.
-3. Open the sort panel and press Apply All immediately; the new order must
+3. Open the sort panel and press Apply immediately; the new order must
    persist (the panel-open request no longer rate limits Apply).
 4. Verify watering cans and garden hoes sort with Tools rather than Food, and
    that fertilizers in the GARDENING filter land in an acceptable slot group.
 5. Sort an already sorted inventory and then an intentionally shuffled
    inventory; only the changed sort should play the local inventory-move
    feedback sound. Repeat once for equipped bag sort.
-6. Toggle a slot lock and press Apply All in the sort-order panel; each
+6. Toggle a slot lock and press Apply in the sort-order panel; each
    successful action should play one local feedback sound for that player only.
 7. In the sort-order panel, enable `Sort Bag Too`, press the main sort hotkey,
    and verify both the main inventory and equipped bag sort once. Disable it
@@ -28,9 +28,9 @@
     and the other to `Safe 2 x 12`; verify each player keeps their own HUD
     layout without changing the server/world mod configuration.
 11. Open the F8 sort-order panel, click several category rows, move the selected
-    row with the shared Move Up/Move Down buttons, then drag a row onto another
+    row with the shared Up/Down buttons, then drag a row onto another
     row and verify the category moves to the drop position. Verify Apply saves
-    every preset draft and Reset This Preset only resets the active preset.
+    every preset draft and Reset Preset only resets the active preset.
 12. In the F8 sort-order panel, toggle HUD view between `Single Row` and
     `2 x 12`, then cycle UI scale. Verify the inventory HUD updates immediately
     for the local player only and remains saved after reconnect/reload.

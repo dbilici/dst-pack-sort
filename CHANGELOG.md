@@ -4,6 +4,9 @@
 
 - Replaced the red slot-lock badge with DST's transparent lock-only icon and
   moved the indicator inward so it stays inside the inventory slot.
+- Simplified the sort-settings panel with a smaller in-frame layout, one active
+  preset summary, grouped behavior and HUD controls, compact priority rows, and
+  clearer selection and movement controls.
 
 ## v0.8.8 - Diagnostics and configuration hardening (2026-07-24)
 
