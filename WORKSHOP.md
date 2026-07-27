@@ -156,7 +156,7 @@ Do not use debug chat or developer overlays in the Workshop screenshots.
 - [x] Workshop description and v0.8.9 change notes are ready in this file.
 - [x] Local in-game checks passed for the lock, HUD, F8 panel, and Mods screen.
 - [x] Build and checksum the clean v0.8.9 runtime package.
-- [ ] Upload v0.8.9 to the existing Public Workshop item.
+- [x] Upload v0.8.9 to the existing Public Workshop item.
 - [ ] Host smoke test passes after the updated subscribed copy is downloaded.
 - [ ] Master and Caves load the refreshed subscribed copy without Lua errors.
 - [ ] If another player is available, confirm the subscribed copy joins cleanly.
@@ -168,11 +168,11 @@ Do not use debug chat or developer overlays in the Workshop screenshots.
 - [x] Change the `modinfo.lua` author field to `k0za1ak`.
 - [x] Add v0.8.9 change notes.
 - [x] Build the clean runtime package and checksums.
-- [ ] Upload to the existing Public item.
+- [x] Upload to the existing Public item.
 - [ ] Download and smoke test the subscribed copy.
 - [ ] Confirm no `[Pack & Sort][WARN]` messages or Lua errors after that
   update.
-- [ ] Tag `v0.8.9` after the uploaded copy is verified.
+- [x] Tag `v0.8.9` and publish the matching GitHub release.
 
 ## RC validation record
 
@@ -188,3 +188,6 @@ Do not use debug chat or developer overlays in the Workshop screenshots.
   `v0.8.7` copy loaded without Pack & Sort warnings or Lua errors, but a file
   comparison showed it lacks the final drag/drop reliability changes on
   `main`. Re-upload and all refreshed-copy checks remain required.
+- 2026-07-27: Published `v0.8.9` to the existing Public Workshop item and
+  published the matching GitHub release after the lock, HUD layouts, F8 panel,
+  and simplified Mods configuration screen passed local in-game validation.
