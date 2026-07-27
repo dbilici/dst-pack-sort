@@ -56,8 +56,6 @@ configurable, but the default setup only uses F7 and F8.
 [table]
 [tr][th]Setting[/th][th]Choices[/th][th]Default[/th][/tr]
 [tr][td]Inventory Size[/td][td]Vanilla 15 / Expanded 24[/td][td]Expanded 24[/td][/tr]
-[tr][td]Inventory Layout (per player)[/td][td]Vanilla Single Row / Safe 2 x 12[/td][td]Safe 2 x 12[/td][/tr]
-[tr][td]Inventory UI Scale (per player)[/td][td]Small / Compact / Large[/td][td]Compact[/td][/tr]
 [tr][td]Bag / Armor / Accessory slots[/td][td]Each enabled separately[/td][td]Enabled[/td][/tr]
 [tr][td]Sort Mode[/td][td]Compact Only / Category Sort[/td][td]Category Sort[/td][/tr]
 [tr][td]Merge Stacks on Sort[/td][td]Disabled / Enabled[/td][td]Enabled[/td][/tr]
@@ -67,9 +65,9 @@ configurable, but the default setup only uses F7 and F8.
 [tr][td]Debug Mode[/td][td]Off / Log Only / Chat + Log[/td][td]Off[/td][/tr]
 [/table]
 
-All action hotkeys are configurable. Advanced host defaults can assign each of
-the 13 sort categories a priority from 1 (first) to 13 (last); each player can
-then keep separate persistent orders for the in-game preset tabs.
+All action hotkeys are configurable. HUD layout, HUD scale, category order,
+preset selection, and Sort Bag Too are managed in game from the F8 panel and
+saved per player.
 
 [h2]Quick Stack behavior[/h2]
 

@@ -63,19 +63,19 @@ local CONFIG = {
     slot_lock_key = GetModConfigData("slot_lock_key") or "KEY_L",
     debug_mode = GetModConfigData("debug_mode") or "off",
     sort_category_priorities = {
-        tool = GetModConfigData("sort_priority_tool") or 1,
-        weapon = GetModConfigData("sort_priority_weapon") or 2,
-        armor = GetModConfigData("sort_priority_armor") or 3,
-        bag = GetModConfigData("sort_priority_bag") or 4,
-        accessory = GetModConfigData("sort_priority_accessory") or 5,
-        clothing = GetModConfigData("sort_priority_clothing") or 6,
-        food = GetModConfigData("sort_priority_food") or 7,
-        healing = GetModConfigData("sort_priority_healing") or 8,
-        light = GetModConfigData("sort_priority_light") or 9,
-        fuel = GetModConfigData("sort_priority_fuel") or 10,
-        magic = GetModConfigData("sort_priority_magic") or 11,
-        trinket = GetModConfigData("sort_priority_trinket") or 12,
-        material = GetModConfigData("sort_priority_material") or 13,
+        tool = 1,
+        weapon = 2,
+        armor = 3,
+        bag = 4,
+        accessory = 5,
+        clothing = 6,
+        food = 7,
+        healing = 8,
+        light = 9,
+        fuel = 10,
+        magic = 11,
+        trinket = 12,
+        material = 13,
     },
 }
 
@@ -742,26 +742,20 @@ local function GetInventoryHudSettings()
     }
 end
 
+local CLIENT_HUD_SETTINGS_FILE = "pack_sort_hud_settings_v1"
+
+local function IsDedicatedRuntime()
+    return TheNet ~= nil and TheNet.IsDedicated ~= nil and TheNet:IsDedicated()
+end
+
 local function SaveClientInventoryHudSettings()
-    if GLOBAL.KnownModIndex == nil or MOD_NAME == nil then
+    if IsDedicatedRuntime() or GLOBAL.TheSim == nil
+        or GLOBAL.TheSim.SetPersistentString == nil then
         return
     end
 
-    local config_options = GLOBAL.KnownModIndex:LoadModConfigurationOptions(MOD_NAME, true)
-    if type(config_options) ~= "table" then
-        return
-    end
-
-    for _, option in ipairs(config_options) do
-        if option.name == "inventory_layout" then
-            option.saved = CONFIG.inventory_layout
-        elseif option.name == "ui_scale" then
-            option.saved = UI_SCALE
-        end
-    end
-
-    GLOBAL.KnownModIndex:SaveConfigurationOptions(function() end, MOD_NAME,
-        config_options, true)
+    local serialized = CONFIG.inventory_layout .. "|" .. GLOBAL.tostring(UI_SCALE)
+    GLOBAL.TheSim:SetPersistentString(CLIENT_HUD_SETTINGS_FILE, serialized, false)
 end
 
 local function ApplyInventoryHudSettings(settings, should_save)
@@ -790,6 +784,96 @@ local function ApplyInventoryHudSettings(settings, should_save)
         SaveClientInventoryHudSettings()
     end
 end
+
+local function LoadClientInventoryHudSettings()
+    if IsDedicatedRuntime() or GLOBAL.TheSim == nil
+        or GLOBAL.TheSim.GetPersistentString == nil then
+        return
+    end
+
+    local function ApplyLoadedValues(layout, scale)
+        if (layout ~= "vanilla" and layout ~= "2x12") or scale == nil then
+            return false
+        end
+
+        CONFIG.inventory_layout = layout
+        UI_SCALE = math.max(0.70, math.min(1.00, scale))
+        CONFIG.ui_scale = UI_SCALE
+        return true
+    end
+
+    local function FinishLoading(loaded)
+        if not loaded then
+            SaveClientInventoryHudSettings()
+        end
+
+        if ACTIVE_INVENTORY_BAR ~= nil
+            and RefreshInventoryBarLayout ~= nil then
+            RefreshInventoryBarLayout(ACTIVE_INVENTORY_BAR)
+            if CONFIG.slot_lock_enabled then
+                RefreshSlotLockVisuals()
+            end
+        end
+    end
+
+    local function MigrateLegacyClientConfig()
+        if GLOBAL.KnownModIndex == nil or MOD_NAME == nil
+            or GLOBAL.KnownModIndex.GetModConfigurationPath == nil
+            or GLOBAL.RunInSandboxSafe == nil then
+            FinishLoading(false)
+            return
+        end
+
+        local legacy_file =
+            GLOBAL.KnownModIndex:GetModConfigurationPath(MOD_NAME, true)
+        GLOBAL.TheSim:GetPersistentString(legacy_file,
+            function(load_success, serialized)
+                local layout = CONFIG.inventory_layout
+                local scale = UI_SCALE
+
+                if load_success and type(serialized) == "string" then
+                    local parsed, options =
+                        GLOBAL.RunInSandboxSafe(serialized)
+                    if parsed and type(options) == "table" then
+                        for _, option in pairs(options) do
+                            if type(option) == "table" then
+                                local value = option.saved_client
+                                    or option.saved
+                                    or option.default
+                                if option.name == "inventory_layout" then
+                                    layout = value
+                                elseif option.name == "ui_scale" then
+                                    scale = GLOBAL.tonumber(value)
+                                end
+                            end
+                        end
+                    end
+                end
+
+                local migrated = ApplyLoadedValues(layout, scale)
+                if migrated then
+                    SaveClientInventoryHudSettings()
+                end
+                FinishLoading(migrated)
+            end)
+    end
+
+    GLOBAL.TheSim:GetPersistentString(CLIENT_HUD_SETTINGS_FILE,
+        function(load_success, serialized)
+            if load_success and type(serialized) == "string" then
+                local layout, scale_text =
+                    GLOBAL.string.match(serialized, "^([^|]+)|([%d%.]+)$")
+                if ApplyLoadedValues(layout, GLOBAL.tonumber(scale_text)) then
+                    FinishLoading(true)
+                    return
+                end
+            end
+
+            MigrateLegacyClientConfig()
+        end)
+end
+
+LoadClientInventoryHudSettings()
 
 local function FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     -- Keep a real background, but fit it to the active expanded layout.

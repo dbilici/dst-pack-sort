@@ -21,14 +21,14 @@
 8. With default settings, verify the mod only registers active gameplay
    hotkeys for `F7` sort and `F8` sort-order panel. Quick Stack and the
    separate bag-only sort hotkey should remain inactive until configured.
-9. Set Inventory Size to `Expanded 24` and Inventory Layout to
-   `Vanilla Single Row`; verify all 24 inventory slots stay on one scaled row
-   and do not overlap the equipment cluster or right-side HUD.
+9. Set Inventory Size to `Expanded 24`, then choose `Single Row` in the F8
+   panel; verify all 24 inventory slots stay on one scaled row and do not
+   overlap the equipment cluster or right-side HUD.
 10. Set Inventory Size to `Vanilla 15`; verify DST's native slot order and
     spacing remain intact, the fitted background contains every inventory and
     equipment slot, and the F8 panel hides its HUD layout and scale controls.
-11. With two clients on the same server, set one client to `Vanilla Single Row`
-    and the other to `Safe 2 x 12`; verify each player keeps their own HUD
+11. With two clients on the same server, use the F8 panel to set one client to
+    `Single Row` and the other to `2 x 12`; verify each player keeps their own HUD
     layout without changing the server/world mod configuration.
 12. Open the F8 sort-order panel, click several category rows, move the selected
     row with the shared Up/Down buttons, then drag a row onto another
@@ -41,6 +41,9 @@
     row highlighting must update without a warning screen or stack overflow.
     Drop near row edges and release quickly a few times; the category should
     still move to the intended highlighted row without needing a retry.
+15. Open the Mods configuration screen; verify it has no HUD layout, HUD scale,
+    or category-priority dropdowns. Change layout and scale in F8, reconnect,
+    and verify both local preferences persist.
 
 ---
 

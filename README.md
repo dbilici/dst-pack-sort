@@ -58,9 +58,9 @@ no-op requests remain silent.
 The mod targets Don't Starve Together API version 10. Existing v0.2.6+ saves
 remain compatible. Back up important worlds before changing a mod setup.
 
-HUD-only options such as Inventory Layout and Inventory UI Scale are saved as
-local client preferences. Gameplay and inventory-authority options remain
-server/world settings.
+HUD layout and UI scale are changed from the F8 panel and saved as local client
+preferences. The Mods configuration screen is reserved for world, feature,
+hotkey, and diagnostics settings.
 
 ## Configuration
 
@@ -68,14 +68,13 @@ Press `F8` in game to choose Default, Combat, Building, Survivor, or Anti Drop;
 categories can still be moved up or down before applying. The order is saved
 per player and applies to both main-inventory and equipped-bag sorting. Each
 preset tab keeps its own editable order; switching tabs preserves unapplied
-drafts, `Reset Tab` affects only the open tab, and `Apply All` saves every tab
+drafts, `Reset Preset` affects only the open tab, and `Apply` saves every tab
 plus the active preset. The panel also has a per-player `Sort Bag Too` toggle:
 when enabled, the main sort hotkey sorts the equipped bag in the same request;
 when disabled, the bag can still be sorted separately if a separate bag-only
 hotkey is configured. Anti
 Drop is best effort: it places expendable materials first so frog theft is more
-likely to remove one of them, but the game controls the final slot scan. The Mods
-menu priority values set the host defaults.
+likely to remove one of them, but the game controls the final slot scan.
 
 Craftable items use DST's native Regular crafting-filter membership as the
 primary classification source. Because an item may appear in multiple filters,
