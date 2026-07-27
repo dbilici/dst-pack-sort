@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.9 - Interface polish and configuration cleanup (2026-07-27)
 
 - Reduced the Mods configuration screen to world, feature, hotkey, and
   diagnostics settings; HUD layout, HUD scale, and category ordering now live

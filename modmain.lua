@@ -1404,7 +1404,7 @@ GLOBAL.PACK_SORT_DEBUG = function()
         side = "HOST_SERVER"
     end
 
-    local prefix = "[Pack & Sort 0.8.8][" .. side .. "] "
+    local prefix = "[Pack & Sort 0.8.9][" .. side .. "] "
     GLOBAL.print(prefix
         .. "protocol=" .. GLOBAL.tostring(CORE_PROTOCOL_VERSION)
         .. ", slots=" .. GLOBAL.tostring(MAX_ITEM_SLOTS)

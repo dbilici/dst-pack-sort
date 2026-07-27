@@ -5,12 +5,12 @@ organizes the inventory while keeping item movement server-authoritative.
 
 ## Release status
 
-`v0.8.8` is public on Steam Workshop. It keeps the F8 sort-order panel hotfix
-and adds a compact runtime status command plus safer configuration fallbacks
-aligned with the settings screen. It builds on the cleaner F8 panel, scaled
-vanilla single-row option, and client-local HUD layout preferences added in
-`v0.8.6`. The refreshed subscribed copy has been used on a multiplayer server
-without observed Lua errors.
+`v0.8.9` is the current release candidate; `v0.8.8` remains public on Steam
+Workshop until the update is uploaded. The new build polishes the F8 settings
+panel and slot-lock indicator, fixes the Vanilla 15 inventory background, and
+removes redundant in-game preferences from the Mods configuration screen. The
+updated local Workshop test copy has been exercised in game without observed
+Lua errors.
 
 ## Features
 
