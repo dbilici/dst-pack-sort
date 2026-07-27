@@ -5,12 +5,11 @@ organizes the inventory while keeping item movement server-authoritative.
 
 ## Release status
 
-`v0.8.9` is the current release candidate; `v0.8.8` remains public on Steam
-Workshop until the update is uploaded. The new build polishes the F8 settings
-panel and slot-lock indicator, fixes the Vanilla 15 inventory background, and
-removes redundant in-game preferences from the Mods configuration screen. The
-updated local Workshop test copy has been exercised in game without observed
-Lua errors.
+`v0.8.9` is public on Steam Workshop and is the current GitHub release. It
+polishes the F8 settings panel and slot-lock indicator, fixes the Vanilla 15
+inventory background, and removes redundant in-game preferences from the Mods
+configuration screen. The matching build was exercised in game before the
+public upload without observed Lua errors.
 
 ## Features
 
