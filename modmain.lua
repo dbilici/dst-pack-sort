@@ -16,7 +16,7 @@ local require = GLOBAL.require
 local MOD_NAME = modname
 
 local EQUIPSLOTS = GLOBAL.EQUIPSLOTS
-local HUD_ATLAS = GLOBAL.HUD_ATLAS
+local CRAFTING_ATLAS = GLOBAL.CRAFTING_ATLAS
 local TheNet = GLOBAL.TheNet
 
 local INVENTORY_BG_ATLAS = "images/inventory_bg.xml"
@@ -63,19 +63,19 @@ local CONFIG = {
     slot_lock_key = GetModConfigData("slot_lock_key") or "KEY_L",
     debug_mode = GetModConfigData("debug_mode") or "off",
     sort_category_priorities = {
-        tool = GetModConfigData("sort_priority_tool") or 1,
-        weapon = GetModConfigData("sort_priority_weapon") or 2,
-        armor = GetModConfigData("sort_priority_armor") or 3,
-        bag = GetModConfigData("sort_priority_bag") or 4,
-        accessory = GetModConfigData("sort_priority_accessory") or 5,
-        clothing = GetModConfigData("sort_priority_clothing") or 6,
-        food = GetModConfigData("sort_priority_food") or 7,
-        healing = GetModConfigData("sort_priority_healing") or 8,
-        light = GetModConfigData("sort_priority_light") or 9,
-        fuel = GetModConfigData("sort_priority_fuel") or 10,
-        magic = GetModConfigData("sort_priority_magic") or 11,
-        trinket = GetModConfigData("sort_priority_trinket") or 12,
-        material = GetModConfigData("sort_priority_material") or 13,
+        tool = 1,
+        weapon = 2,
+        armor = 3,
+        bag = 4,
+        accessory = 5,
+        clothing = 6,
+        food = 7,
+        healing = 8,
+        light = 9,
+        fuel = 10,
+        magic = 11,
+        trinket = 12,
+        material = 13,
     },
 }
 
@@ -401,9 +401,12 @@ local function EnsureSlotLockIndicator(slot)
     end
 
     local Image = require("widgets/image")
-    local indicator = slot:AddChild(Image(HUD_ATLAS, "craft_slot_locked.tex"))
-    indicator:SetPosition(20, 20, 0)
-    indicator:SetScale(0.55, 0.55, 1)
+    local indicator = slot:AddChild(Image(CRAFTING_ATLAS, "slot_fg_lock.tex"))
+    -- slot_fg_lock is a full-slot overlay whose visible lock sits left and
+    -- above the texture's origin. Compensate for that internal padding so the
+    -- actual lock glyph lands inside the inventory slot's upper-right corner.
+    indicator:SetPosition(44, 6, 0)
+    indicator:SetScale(0.45, 0.45, 1)
     indicator:SetClickable(false)
     indicator:Hide()
     slot._betterinventory_lock_indicator = indicator
@@ -724,7 +727,7 @@ end
 local INVENTORY_BG_TEX = "inventory_bg.tex"
 local INVENTORY_BG_WIDTH = 1352
 local INVENTORY_BG_HEIGHT = 204
-local RepositionExpandedInventoryBar
+local RefreshInventoryBarLayout
 local UI_SCALE_OPTIONS = {
     { label = "Small", value = 0.78 },
     { label = "Compact", value = 0.85 },
@@ -735,33 +738,28 @@ local function GetInventoryHudSettings()
     return {
         layout = CONFIG.inventory_layout == "vanilla" and "vanilla" or "2x12",
         scale = UI_SCALE,
+        available = USE_EXPANDED_INVENTORY,
     }
 end
 
+local CLIENT_HUD_SETTINGS_FILE = "pack_sort_hud_settings_v1"
+
+local function IsDedicatedRuntime()
+    return TheNet ~= nil and TheNet.IsDedicated ~= nil and TheNet:IsDedicated()
+end
+
 local function SaveClientInventoryHudSettings()
-    if GLOBAL.KnownModIndex == nil or MOD_NAME == nil then
+    if IsDedicatedRuntime() or GLOBAL.TheSim == nil
+        or GLOBAL.TheSim.SetPersistentString == nil then
         return
     end
 
-    local config_options = GLOBAL.KnownModIndex:LoadModConfigurationOptions(MOD_NAME, true)
-    if type(config_options) ~= "table" then
-        return
-    end
-
-    for _, option in ipairs(config_options) do
-        if option.name == "inventory_layout" then
-            option.saved = CONFIG.inventory_layout
-        elseif option.name == "ui_scale" then
-            option.saved = UI_SCALE
-        end
-    end
-
-    GLOBAL.KnownModIndex:SaveConfigurationOptions(function() end, MOD_NAME,
-        config_options, true)
+    local serialized = CONFIG.inventory_layout .. "|" .. GLOBAL.tostring(UI_SCALE)
+    GLOBAL.TheSim:SetPersistentString(CLIENT_HUD_SETTINGS_FILE, serialized, false)
 end
 
 local function ApplyInventoryHudSettings(settings, should_save)
-    if type(settings) ~= "table" then
+    if not USE_EXPANDED_INVENTORY or type(settings) ~= "table" then
         return
     end
 
@@ -776,7 +774,7 @@ local function ApplyInventoryHudSettings(settings, should_save)
     end
 
     if ACTIVE_INVENTORY_BAR ~= nil then
-        RepositionExpandedInventoryBar(ACTIVE_INVENTORY_BAR)
+        RefreshInventoryBarLayout(ACTIVE_INVENTORY_BAR)
         if CONFIG.slot_lock_enabled then
             RefreshSlotLockVisuals()
         end
@@ -786,6 +784,96 @@ local function ApplyInventoryHudSettings(settings, should_save)
         SaveClientInventoryHudSettings()
     end
 end
+
+local function LoadClientInventoryHudSettings()
+    if IsDedicatedRuntime() or GLOBAL.TheSim == nil
+        or GLOBAL.TheSim.GetPersistentString == nil then
+        return
+    end
+
+    local function ApplyLoadedValues(layout, scale)
+        if (layout ~= "vanilla" and layout ~= "2x12") or scale == nil then
+            return false
+        end
+
+        CONFIG.inventory_layout = layout
+        UI_SCALE = math.max(0.70, math.min(1.00, scale))
+        CONFIG.ui_scale = UI_SCALE
+        return true
+    end
+
+    local function FinishLoading(loaded)
+        if not loaded then
+            SaveClientInventoryHudSettings()
+        end
+
+        if ACTIVE_INVENTORY_BAR ~= nil
+            and RefreshInventoryBarLayout ~= nil then
+            RefreshInventoryBarLayout(ACTIVE_INVENTORY_BAR)
+            if CONFIG.slot_lock_enabled then
+                RefreshSlotLockVisuals()
+            end
+        end
+    end
+
+    local function MigrateLegacyClientConfig()
+        if GLOBAL.KnownModIndex == nil or MOD_NAME == nil
+            or GLOBAL.KnownModIndex.GetModConfigurationPath == nil
+            or GLOBAL.RunInSandboxSafe == nil then
+            FinishLoading(false)
+            return
+        end
+
+        local legacy_file =
+            GLOBAL.KnownModIndex:GetModConfigurationPath(MOD_NAME, true)
+        GLOBAL.TheSim:GetPersistentString(legacy_file,
+            function(load_success, serialized)
+                local layout = CONFIG.inventory_layout
+                local scale = UI_SCALE
+
+                if load_success and type(serialized) == "string" then
+                    local parsed, options =
+                        GLOBAL.RunInSandboxSafe(serialized)
+                    if parsed and type(options) == "table" then
+                        for _, option in pairs(options) do
+                            if type(option) == "table" then
+                                local value = option.saved_client
+                                    or option.saved
+                                    or option.default
+                                if option.name == "inventory_layout" then
+                                    layout = value
+                                elseif option.name == "ui_scale" then
+                                    scale = GLOBAL.tonumber(value)
+                                end
+                            end
+                        end
+                    end
+                end
+
+                local migrated = ApplyLoadedValues(layout, scale)
+                if migrated then
+                    SaveClientInventoryHudSettings()
+                end
+                FinishLoading(migrated)
+            end)
+    end
+
+    GLOBAL.TheSim:GetPersistentString(CLIENT_HUD_SETTINGS_FILE,
+        function(load_success, serialized)
+            if load_success and type(serialized) == "string" then
+                local layout, scale_text =
+                    GLOBAL.string.match(serialized, "^([^|]+)|([%d%.]+)$")
+                if ApplyLoadedValues(layout, GLOBAL.tonumber(scale_text)) then
+                    FinishLoading(true)
+                    return
+                end
+            end
+
+            MigrateLegacyClientConfig()
+        end)
+end
+
+LoadClientInventoryHudSettings()
 
 local function FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     -- Keep a real background, but fit it to the active expanded layout.
@@ -813,6 +901,85 @@ local function FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     -- hidden while we use our fitted custom background.
     if self.bgcover ~= nil and self.bgcover.Hide ~= nil then
         self.bgcover:Hide()
+    end
+end
+
+local function RestoreVanillaInventoryBar(self)
+    if USE_EXPANDED_INVENTORY or self.inv == nil then
+        return
+    end
+
+    -- Keep DST's native 15-slot ordering and spacing, but restore the shared
+    -- root scale and fit the background around every inventory/equipment slot.
+    -- The stock fixed-width background does not account for our optional extra
+    -- equipment slots and can leave the first slot outside its frame.
+    if self.root ~= nil and self.root.SetScale ~= nil then
+        self.root:SetScale(1, 1, 1)
+    end
+
+    local function GetRowOffset(row)
+        if row ~= nil and row.GetPosition ~= nil then
+            local row_position = row:GetPosition()
+            if row_position ~= nil then
+                return row_position.x or 0, row_position.y or 0
+            end
+        end
+        return 0, 0
+    end
+
+    local top_row_x, top_row_y = GetRowOffset(self.toprow)
+    local bottom_row_x, bottom_row_y = GetRowOffset(self.bottomrow)
+
+    local slot_half_size = 34
+    local min_x = 999999
+    local max_x = -999999
+    local min_y = 999999
+    local max_y = -999999
+
+    local function IncludeWidget(widget, row_x, row_y, half_size, reset_scale)
+        if widget == nil or widget.GetPosition == nil then
+            return
+        end
+
+        if reset_scale and widget.SetScale ~= nil then
+            widget:SetScale(1, 1, 1)
+        end
+
+        local position = widget:GetPosition()
+        if position ~= nil then
+            local x = row_x + (position.x or 0)
+            local y = row_y + (position.y or 0)
+            min_x = math.min(min_x, x - half_size)
+            max_x = math.max(max_x, x + half_size)
+            min_y = math.min(min_y, y - half_size)
+            max_y = math.max(max_y, y + half_size)
+        end
+    end
+
+    for slot_index, slot in pairs(self.inv) do
+        if type(slot_index) == "number" then
+            IncludeWidget(slot, top_row_x, top_row_y, slot_half_size, true)
+        end
+    end
+
+    if self.equip ~= nil then
+        for _, slot in pairs(self.equip) do
+            IncludeWidget(slot, top_row_x, top_row_y, slot_half_size, true)
+        end
+    end
+
+    if self.backpackinv ~= nil then
+        for slot_index, slot in pairs(self.backpackinv) do
+            if type(slot_index) == "number" then
+                IncludeWidget(slot, bottom_row_x, bottom_row_y, slot_half_size, true)
+            end
+        end
+    end
+
+    IncludeWidget(self.inspectcontrol, top_row_x, top_row_y, 42, false)
+
+    if min_x < max_x and min_y < max_y then
+        FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     end
 end
 
@@ -962,7 +1129,8 @@ local function Reposition2x12InventoryBar(self)
     end
 end
 
-function RepositionExpandedInventoryBar(self)
+function RefreshInventoryBarLayout(self)
+    RestoreVanillaInventoryBar(self)
     RepositionScaledSingleRowInventoryBar(self)
     Reposition2x12InventoryBar(self)
 end
@@ -987,7 +1155,7 @@ AddClassPostConstruct("widgets/inventorybar", function(self)
             function InventoryBarClass:Rebuild(...)
                 Rebuild_Base(self, ...)
                 AddExtraEquipSlotsToInventoryBar(self)
-                RepositionExpandedInventoryBar(self)
+                RefreshInventoryBarLayout(self)
                 if self.owner == GLOBAL.ThePlayer then
                     ACTIVE_INVENTORY_BAR = self
                 end
@@ -1000,7 +1168,7 @@ AddClassPostConstruct("widgets/inventorybar", function(self)
         end
     end
 
-    RepositionExpandedInventoryBar(self)
+    RefreshInventoryBarLayout(self)
     if CONFIG.slot_lock_enabled then
         RefreshSlotLockVisuals()
     end
@@ -1236,7 +1404,7 @@ GLOBAL.PACK_SORT_DEBUG = function()
         side = "HOST_SERVER"
     end
 
-    local prefix = "[Pack & Sort 0.8.8][" .. side .. "] "
+    local prefix = "[Pack & Sort 0.8.9][" .. side .. "] "
     GLOBAL.print(prefix
         .. "protocol=" .. GLOBAL.tostring(CORE_PROTOCOL_VERSION)
         .. ", slots=" .. GLOBAL.tostring(MAX_ITEM_SLOTS)

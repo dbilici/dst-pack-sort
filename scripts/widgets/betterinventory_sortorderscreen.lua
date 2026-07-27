@@ -46,6 +46,8 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
         layout = hud_settings ~= nil and hud_settings.layout or "2x12",
         scale = hud_settings ~= nil and hud_settings.scale or 0.85,
     }
+    self.hud_controls_available = hud_settings == nil
+        or hud_settings.available ~= false
     self.hud_scale_options = hud_scale_options or {
         { label = "Small", value = 0.78 },
         { label = "Compact", value = 0.85 },
@@ -58,56 +60,52 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
     self.root = self:AddChild(TEMPLATES.ScreenRoot("betterinventory_sort_order_root"))
     self.bg = self.root:AddChild(TEMPLATES.BackgroundTint(0.82))
 
-    self.dialog = self.root:AddChild(TEMPLATES.RectangleWindow(980, 820))
+    self.dialog = self.root:AddChild(TEMPLATES.RectangleWindow(940, 760))
     local r, g, b = unpack(UICOLOURS.BROWN_DARK)
-    self.dialog:SetBackgroundTint(r, g, b, 0.93)
+    self.dialog:SetBackgroundTint(r, g, b, 0.95)
 
-    self.title = self.root:AddChild(Text(BUTTONFONT, 38, "PACK & SORT"))
+    self.title = self.root:AddChild(Text(BUTTONFONT, 36, "PACK & SORT"))
     self.title:SetColour(UICOLOURS.GOLD_SELECTED)
-    self.title:SetPosition(0, 330)
+    self.title:SetPosition(0, 302)
 
-    self.heading = self.root:AddChild(Text(CHATFONT, 27, "CATEGORY ORDER"))
+    self.heading = self.root:AddChild(Text(CHATFONT, 26, "SORT SETTINGS"))
     self.heading:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.heading:SetPosition(0, 296)
+    self.heading:SetPosition(0, 270)
 
     self.top_divider = self.root:AddChild(Image("images/global_redux.xml", "item_divider.tex"))
-    self.top_divider:SetSize(900, 5)
-    self.top_divider:SetPosition(0, 272)
+    self.top_divider:SetSize(860, 5)
+    self.top_divider:SetPosition(0, 245)
 
     self.presets_label = self.root:AddChild(Text(CHATFONT, 23, "PRESETS"))
-    self.presets_label:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.presets_label:SetPosition(-355, 242)
+    self.presets_label:SetColour(UICOLOURS.GOLD_SELECTED)
+    self.presets_label:SetPosition(-330, 215)
 
-    self.categories_label = self.root:AddChild(Text(CHATFONT, 23, "CATEGORY ORDER"))
-    self.categories_label:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.categories_label:SetPosition(145, 242)
+    self.categories_label = self.root:AddChild(Text(CHATFONT, 23, "CATEGORY PRIORITY"))
+    self.categories_label:SetColour(UICOLOURS.GOLD_SELECTED)
+    self.categories_label:SetPosition(110, 215)
 
     self.preset_buttons = {}
-    self.preset_descriptions = {}
     for index, key in ipairs(Categories.PRESET_KEYS) do
         local selected_key = key
         local label = key == "default" and "DEFAULT" or Categories.PRESETS[key].label:upper()
         local button = self.root:AddChild(TEMPLATES.StandardButton(function()
             self:SwitchTab(selected_key)
-        end, label, {220, 42}))
-        local y = 196 - (index - 1) * 62
-        button:SetPosition(-355, y)
+        end, label, {210, 38}))
+        local y = 170 - (index - 1) * 50
+        button:SetPosition(-330, y)
         self.preset_buttons[key] = button
-
-        local description = self.root:AddChild(Text(CHATFONT, 16,
-            PRESET_DESCRIPTIONS[key] or ""))
-        description:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-        description:SetPosition(-355, y - 30)
-        description:SetRegionSize(230, 24)
-        self.preset_descriptions[key] = description
     end
 
-    self.preset_note = self.root:AddChild(Text(CHATFONT, 19, ""))
+    self.preset_note = self.root:AddChild(Text(CHATFONT, 18, ""))
     self.preset_note:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.preset_note:SetPosition(-355, -150)
-    self.preset_note:SetRegionSize(250, 68)
+    self.preset_note:SetPosition(-330, -92)
+    self.preset_note:SetRegionSize(250, 62)
     self.preset_note:EnableWordWrap(true)
     self.preset_note:SetHAlign(ANCHOR_LEFT)
+
+    self.behavior_label = self.root:AddChild(Text(CHATFONT, 18, "SORT BEHAVIOR"))
+    self.behavior_label:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
+    self.behavior_label:SetPosition(-330, -132)
 
     self.bag_sort_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         if not self.bag_sort_available then
@@ -116,49 +114,49 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
         self.sort_bag_with_inventory = not self.sort_bag_with_inventory
         self:RefreshBagSortButton()
         self:RefreshNote()
-    end, "", {250, 42}))
-    self.bag_sort_button:SetPosition(-355, -210)
+    end, "", {230, 38}))
+    self.bag_sort_button:SetPosition(-330, -164)
 
     self.hud_label = self.root:AddChild(Text(CHATFONT, 18, "HUD VIEW"))
     self.hud_label:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.hud_label:SetPosition(-355, -250)
+    self.hud_label:SetPosition(-330, -205)
 
     self.hud_layout_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:ToggleHudLayout()
-    end, "", {132, 34}))
-    self.hud_layout_button:SetPosition(-426, -278)
+    end, "", {120, 32}))
+    self.hud_layout_button:SetPosition(-394, -235)
 
     self.hud_scale_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:CycleHudScale()
-    end, "", {132, 34}))
-    self.hud_scale_button:SetPosition(-284, -278)
+    end, "", {120, 32}))
+    self.hud_scale_button:SetPosition(-266, -235)
 
     self.move_up_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:MoveSelectedCategory(-1)
-    end, "MOVE UP", {116, 36}))
-    self.move_up_button:SetPosition(332, 240)
+    end, "UP", {88, 36}))
+    self.move_up_button:SetPosition(350, 215)
 
     self.move_down_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:MoveSelectedCategory(1)
-    end, "MOVE DOWN", {126, 36}))
-    self.move_down_button:SetPosition(455, 240)
+    end, "DOWN", {92, 36}))
+    self.move_down_button:SetPosition(445, 215)
 
     self.selected_help = self.root:AddChild(Text(CHATFONT, 17,
-        "Drag a row onto another row, or select it and use Move buttons."))
+        "Drag rows to reorder, or select a row and use Up / Down."))
     self.selected_help:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-    self.selected_help:SetPosition(158, -270)
-    self.selected_help:SetRegionSize(560, 28)
+    self.selected_help:SetPosition(140, -243)
+    self.selected_help:SetRegionSize(560, 26)
 
     self.rows = {}
     for index = 1, #Categories.ORDER do
         local row_index = index
-        local y = 204 - (index - 1) * 34
+        local y = 176 - (index - 1) * 32
         local row = {}
-        row.backing = self.root:AddChild(TEMPLATES.ListItemBackground(610, 31, function()
+        row.backing = self.root:AddChild(TEMPLATES.ListItemBackground(590, 29, function()
             self:ReleaseRowDrag(row_index)
         end))
         row.backing.AllowOnControlWhenSelected = true
-        row.backing:SetPosition(155, y)
+        row.backing:SetPosition(135, y)
         row.backing:SetOnDown(function()
             self:BeginRowDrag(row_index)
         end)
@@ -168,26 +166,26 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
 
         row.marker = self.root:AddChild(Text(CHATFONT, 20, ""))
         row.marker:SetColour(UICOLOURS.GOLD_SELECTED)
-        row.marker:SetPosition(-146, y)
+        row.marker:SetPosition(-145, y)
         row.marker:SetRegionSize(24, 28)
 
         row.number = self.root:AddChild(Text(CHATFONT, 21, tostring(index)))
         row.number:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-        row.number:SetPosition(-116, y)
+        row.number:SetPosition(-112, y)
         row.number:SetRegionSize(34, 28)
 
         row.label = self.root:AddChild(Text(CHATFONT, 20, ""))
         row.label:SetColour(UICOLOURS.GOLD_CLICKABLE)
-        row.label:SetPosition(126, y)
-        row.label:SetRegionSize(460, 28)
+        row.label:SetPosition(110, y)
+        row.label:SetRegionSize(430, 28)
         row.label:SetHAlign(ANCHOR_LEFT)
 
         self.rows[index] = row
     end
 
     self.bottom_divider = self.root:AddChild(Image("images/global_redux.xml", "item_divider.tex"))
-    self.bottom_divider:SetSize(900, 5)
-    self.bottom_divider:SetPosition(0, -296)
+    self.bottom_divider:SetSize(860, 5)
+    self.bottom_divider:SetPosition(0, -272)
 
     self.apply_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:SaveCurrentDraft()
@@ -199,18 +197,18 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
             self.on_apply(serialized)
         end
         TheFrontEnd:PopScreen(self)
-    end, "APPLY", {160, 48}))
-    self.apply_button:SetPosition(0, -342)
+    end, "APPLY", {160, 46}))
+    self.apply_button:SetPosition(0, -310)
 
     self.reset_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         self:ResetCurrentTab()
-    end, "RESET THIS PRESET", {220, 48}))
-    self.reset_button:SetPosition(230, -342)
+    end, "RESET PRESET", {190, 46}))
+    self.reset_button:SetPosition(215, -310)
 
     self.cancel_button = self.root:AddChild(TEMPLATES.StandardButton(function()
         TheFrontEnd:PopScreen(self)
-    end, "CANCEL", {160, 48}))
-    self.cancel_button:SetPosition(-210, -342)
+    end, "CANCEL", {150, 46}))
+    self.cancel_button:SetPosition(-195, -310)
 
     self.default_focus = self.apply_button
     self:RefreshRows()
@@ -256,33 +254,27 @@ function SortOrderScreen:GetActiveTabLabel()
 end
 
 function SortOrderScreen:RefreshNote()
-    local bag_note = self.sort_bag_with_inventory
-        and " F7 sorts inventory + bag."
-        or " F7 sorts inventory only."
-    if not self.bag_sort_available then
-        bag_note = " Bag sort is disabled in mod settings."
-    end
+    local description = PRESET_DESCRIPTIONS[self.active_tab] or ""
     if self.active_tab == "anti_drop" then
-        self.preset_note:SetString(
-            "Best effort: cheap items first for frog theft. " .. bag_note)
+        self.preset_note:SetString(description
+            .. ". Best effort against frog theft.\nApply saves every preset.")
     else
-        self.preset_note:SetString(self:GetActiveTabLabel()
-            .. " keeps drafts while switching. Apply saves every preset. "
-            .. bag_note)
+        self.preset_note:SetString(description
+            .. ".\nDrafts persist; Apply saves every preset.")
     end
 end
 
 function SortOrderScreen:RefreshBagSortButton()
     if not self.bag_sort_available then
-        self.bag_sort_button:SetText("BAG WITH F7: DISABLED")
+        self.bag_sort_button:SetText("SORT BAG TOO: DISABLED")
         self.bag_sort_button:Disable()
         return
     end
 
     self.bag_sort_button:Enable()
     self.bag_sort_button:SetText(self.sort_bag_with_inventory
-        and "BAG WITH F7: ON"
-        or "BAG WITH F7: OFF")
+        and "SORT BAG TOO: ON"
+        or "SORT BAG TOO: OFF")
     self.bag_sort_button:SetTextColour(0.12, 0.09, 0.04, 1)
     self.bag_sort_button:SetTextFocusColour(0, 0, 0, 1)
     if self.sort_bag_with_inventory then
@@ -309,6 +301,16 @@ function SortOrderScreen:GetHudScaleLabel()
 end
 
 function SortOrderScreen:RefreshHudButtons()
+    if not self.hud_controls_available then
+        self.hud_label:Hide()
+        self.hud_layout_button:Hide()
+        self.hud_scale_button:Hide()
+        return
+    end
+
+    self.hud_label:Show()
+    self.hud_layout_button:Show()
+    self.hud_scale_button:Show()
     self.hud_layout_button:SetText("HUD: " .. self:GetHudLayoutLabel())
     self.hud_scale_button:SetText("SCALE: " .. self:GetHudScaleLabel():upper())
 
@@ -321,6 +323,10 @@ function SortOrderScreen:RefreshHudButtons()
 end
 
 function SortOrderScreen:ApplyHudSettings()
+    if not self.hud_controls_available then
+        return
+    end
+
     self:RefreshHudButtons()
     if self.on_hud_change ~= nil then
         self.on_hud_change({
@@ -331,12 +337,20 @@ function SortOrderScreen:ApplyHudSettings()
 end
 
 function SortOrderScreen:ToggleHudLayout()
+    if not self.hud_controls_available then
+        return
+    end
+
     self.hud_settings.layout = self.hud_settings.layout == "vanilla" and "2x12"
         or "vanilla"
     self:ApplyHudSettings()
 end
 
 function SortOrderScreen:CycleHudScale()
+    if not self.hud_controls_available then
+        return
+    end
+
     local current = tonumber(self.hud_settings.scale) or 0.85
     local next_index = 1
 
@@ -385,8 +399,8 @@ function SortOrderScreen:GetRowIndexUnderMouse(x, y)
     for index, row in ipairs(self.rows) do
         local row_pos = row.backing:GetWorldPosition()
         if row_pos ~= nil
-            and math.abs(x - row_pos.x) <= 325
-            and math.abs(y - row_pos.y) <= 24 then
+            and math.abs(x - row_pos.x) <= 305
+            and math.abs(y - row_pos.y) <= 17 then
             return index
         end
     end
@@ -514,13 +528,6 @@ function SortOrderScreen:RefreshPresetButtons()
         end
     end
 
-    for key, description in pairs(self.preset_descriptions) do
-        if key == self.active_tab then
-            description:SetColour(UICOLOURS.GOLD_SELECTED)
-        else
-            description:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
-        end
-    end
 end
 
 function SortOrderScreen:RefreshRows()
@@ -534,18 +541,18 @@ function SortOrderScreen:RefreshRows()
             row.marker:SetString(">")
             row.number:SetColour(UICOLOURS.GOLD_SELECTED)
             row.label:SetColour(UICOLOURS.GOLD_SELECTED)
-            row.backing:SetImageNormalColour(0.95, 0.78, 0.36, 0.52)
-            row.backing:SetImageFocusColour(0.95, 0.78, 0.36, 0.62)
+            row.backing:SetImageNormalColour(0.95, 0.78, 0.36, 0.68)
+            row.backing:SetImageFocusColour(0.95, 0.78, 0.36, 0.76)
         else
             row.marker:SetString("")
             row.number:SetColour(UICOLOURS.GOLD_UNIMPORTANT)
             row.label:SetColour(UICOLOURS.GOLD_CLICKABLE)
             if index % 2 == 0 then
-                row.backing:SetImageNormalColour(0.75, 0.68, 0.55, 0.28)
-                row.backing:SetImageFocusColour(0.75, 0.68, 0.55, 0.38)
+                row.backing:SetImageNormalColour(0.65, 0.58, 0.46, 0.22)
+                row.backing:SetImageFocusColour(0.65, 0.58, 0.46, 0.34)
             else
-                row.backing:SetImageNormalColour(0.55, 0.48, 0.38, 0.24)
-                row.backing:SetImageFocusColour(0.55, 0.48, 0.38, 0.34)
+                row.backing:SetImageNormalColour(0.48, 0.42, 0.33, 0.18)
+                row.backing:SetImageFocusColour(0.48, 0.42, 0.33, 0.30)
             end
         end
     end

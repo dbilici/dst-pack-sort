@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.8.9 - Interface polish and configuration cleanup (2026-07-27)
+
+- Reduced the Mods configuration screen to world, feature, hotkey, and
+  diagnostics settings; HUD layout, HUD scale, and category ordering now live
+  exclusively in the F8 panel.
+- Removed the 13 redundant category-priority dropdowns and moved client HUD
+  preference persistence to a dedicated local save so existing choices survive
+  the configuration cleanup.
+- Restored a fitted inventory background for Vanilla 15 when optional equipment
+  slots are enabled, without changing DST's native slot order or spacing.
+- Hidden the inactive HUD layout and scale controls from the F8 panel while
+  Vanilla 15 is active.
+- Replaced the red slot-lock badge with DST's transparent lock-only icon and
+  placed the indicator in the inventory slot's upper-right corner with a small
+  inset.
+- Simplified the sort-settings panel with a smaller in-frame layout, one active
+  preset summary, grouped behavior and HUD controls, compact priority rows, and
+  clearer selection and movement controls.
+
 ## v0.8.8 - Diagnostics and configuration hardening (2026-07-24)
 
 - Added the `PACK_SORT_DEBUG()` console command for a compact runtime,

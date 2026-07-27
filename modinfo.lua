@@ -2,7 +2,7 @@ name = "Pack & Sort"
 description = [[
 Expanded inventory + utility equipment slots + inventory sort for Don't Starve Together.
 
-Current v0.8.8 build:
+Current v0.8.9 build:
 - Optional 24-slot inventory foundation
 - Unified server/client/classified slot count for usable slots 16-24
 - Namespaced equipment slots to avoid collisions with other mods
@@ -31,8 +31,8 @@ Current v0.8.8 build:
 
 Quick Draw is intentionally removed because vanilla quick equip/swap already covers that use case.
 ]]
-author = "Dogan Bilici"
-version = "0.8.8"
+author = "k0za1ak"
+version = "0.8.9"
 api_version = 10
 priority = 100
 
@@ -58,22 +58,6 @@ local boolean_options = {
     {description = "Enabled", data = true},
 }
 
-local sort_priority_options = {
-    {description = "1 - First", data = 1},
-    {description = "2", data = 2},
-    {description = "3", data = 3},
-    {description = "4", data = 4},
-    {description = "5", data = 5},
-    {description = "6", data = 6},
-    {description = "7", data = 7},
-    {description = "8", data = 8},
-    {description = "9", data = 9},
-    {description = "10", data = 10},
-    {description = "11", data = 11},
-    {description = "12", data = 12},
-    {description = "13 - Last", data = 13},
-}
-
 configuration_options = {
     {
         name = "inventory_size",
@@ -84,29 +68,6 @@ configuration_options = {
             {description = "Expanded 24", data = 24},
         },
         default = 24,
-    },
-    {
-        name = "inventory_layout",
-        label = "Inventory Layout",
-        hover = "Vanilla keeps one scaled row for 24 slots. Safe 2 x 12 wraps expanded inventories into two rows.",
-        client = true,
-        options = {
-            {description = "Vanilla Single Row", data = "vanilla"},
-            {description = "Safe 2 x 12", data = "2x12"},
-        },
-        default = "2x12",
-    },
-    {
-        name = "ui_scale",
-        label = "Inventory UI Scale",
-        hover = "Smaller values keep the expanded inventory bar from stretching across the screen.",
-        client = true,
-        options = {
-            {description = "Small", data = 0.78},
-            {description = "Compact", data = 0.85},
-            {description = "Large", data = 0.92},
-        },
-        default = 0.85,
     },
     {
         name = "slot_bag",
@@ -255,96 +216,5 @@ configuration_options = {
             {description = "Chat + Log", data = "chatlog"},
         },
         default = "off",
-    },
-    {
-        name = "sort_priority_tool",
-        label = "Sort Priority: Tools/Fishing/Seafaring",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 1,
-    },
-    {
-        name = "sort_priority_weapon",
-        label = "Sort Priority: Weapons",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 2,
-    },
-    {
-        name = "sort_priority_armor",
-        label = "Sort Priority: Armor",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 3,
-    },
-    {
-        name = "sort_priority_bag",
-        label = "Sort Priority: Storage",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 4,
-    },
-    {
-        name = "sort_priority_accessory",
-        label = "Sort Priority: Riding/Accessories",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 5,
-    },
-    {
-        name = "sort_priority_clothing",
-        label = "Sort Priority: Clothing/Weather",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 6,
-    },
-    {
-        name = "sort_priority_food",
-        label = "Sort Priority: Food/Cooking",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 7,
-    },
-    {
-        name = "sort_priority_healing",
-        label = "Sort Priority: Healing",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 8,
-    },
-    {
-        name = "sort_priority_light",
-        label = "Sort Priority: Light",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 9,
-    },
-    {
-        name = "sort_priority_fuel",
-        label = "Sort Priority: Fuel",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 10,
-    },
-    {
-        name = "sort_priority_magic",
-        label = "Sort Priority: Magic",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 11,
-    },
-    {
-        name = "sort_priority_trinket",
-        label = "Sort Priority: Decor/Event",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 12,
-    },
-    {
-        name = "sort_priority_material",
-        label = "Sort Priority: Refined/Materials",
-        hover = "Lower numbers sort earlier. Duplicate priorities use the default category order.",
-        options = sort_priority_options,
-        default = 13,
     },
 }

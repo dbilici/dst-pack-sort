@@ -1,4 +1,4 @@
-# v0.8.8 maintenance checks
+# v0.8.9 release checks
 
 1. Sort an inventory holding both condition-tracked and condition-less copies
    of the same prefab; the sort must complete and condition-less copies must
@@ -6,14 +6,14 @@
 2. Configure separate bag sort and Quick Stack hotkeys, then press the main sort
    key and immediately those keys; each operation must run once. Cooldowns are
    per operation, and spamming a single key must still be rejected within its cooldown.
-3. Open the sort panel and press Apply All immediately; the new order must
+3. Open the sort panel and press Apply immediately; the new order must
    persist (the panel-open request no longer rate limits Apply).
 4. Verify watering cans and garden hoes sort with Tools rather than Food, and
    that fertilizers in the GARDENING filter land in an acceptable slot group.
 5. Sort an already sorted inventory and then an intentionally shuffled
    inventory; only the changed sort should play the local inventory-move
    feedback sound. Repeat once for equipped bag sort.
-6. Toggle a slot lock and press Apply All in the sort-order panel; each
+6. Toggle a slot lock and press Apply in the sort-order panel; each
    successful action should play one local feedback sound for that player only.
 7. In the sort-order panel, enable `Sort Bag Too`, press the main sort hotkey,
    and verify both the main inventory and equipped bag sort once. Disable it
@@ -21,23 +21,29 @@
 8. With default settings, verify the mod only registers active gameplay
    hotkeys for `F7` sort and `F8` sort-order panel. Quick Stack and the
    separate bag-only sort hotkey should remain inactive until configured.
-9. Set Inventory Size to `Expanded 24` and Inventory Layout to
-   `Vanilla Single Row`; verify all 24 inventory slots stay on one scaled row
-   and do not overlap the equipment cluster or right-side HUD.
-10. With two clients on the same server, set one client to `Vanilla Single Row`
-    and the other to `Safe 2 x 12`; verify each player keeps their own HUD
+9. Set Inventory Size to `Expanded 24`, then choose `Single Row` in the F8
+   panel; verify all 24 inventory slots stay on one scaled row and do not
+   overlap the equipment cluster or right-side HUD.
+10. Set Inventory Size to `Vanilla 15`; verify DST's native slot order and
+    spacing remain intact, the fitted background contains every inventory and
+    equipment slot, and the F8 panel hides its HUD layout and scale controls.
+11. With two clients on the same server, use the F8 panel to set one client to
+    `Single Row` and the other to `2 x 12`; verify each player keeps their own HUD
     layout without changing the server/world mod configuration.
-11. Open the F8 sort-order panel, click several category rows, move the selected
-    row with the shared Move Up/Move Down buttons, then drag a row onto another
+12. Open the F8 sort-order panel, click several category rows, move the selected
+    row with the shared Up/Down buttons, then drag a row onto another
     row and verify the category moves to the drop position. Verify Apply saves
-    every preset draft and Reset This Preset only resets the active preset.
-12. In the F8 sort-order panel, toggle HUD view between `Single Row` and
+    every preset draft and Reset Preset only resets the active preset.
+13. In the F8 sort-order panel, toggle HUD view between `Single Row` and
     `2 x 12`, then cycle UI scale. Verify the inventory HUD updates immediately
     for the local player only and remains saved after reconnect/reload.
-13. In the F8 sort-order panel, click and drag across category rows repeatedly;
+14. In the F8 sort-order panel, click and drag across category rows repeatedly;
     row highlighting must update without a warning screen or stack overflow.
     Drop near row edges and release quickly a few times; the category should
     still move to the intended highlighted row without needing a retry.
+15. Open the Mods configuration screen; verify it has no HUD layout, HUD scale,
+    or category-priority dropdowns. Change layout and scale in F8, reconnect,
+    and verify both local preferences persist.
 
 ---
 
@@ -86,8 +92,9 @@ their relative order.
 
 Manual slot-lock checks:
 
-1. Hover an occupied slot and press `L`; verify the lock overlay appears and
-   repeated sorts leave the item in that slot.
+1. Hover an occupied slot and press `L`; verify the transparent lock-only
+   overlay appears inside the slot's upper-right corner and repeated sorts leave
+   the item there.
 2. Lock an empty slot and verify sorting leaves it empty.
 3. Press `L` again to unlock, then verify sorting may reuse the slot.
 4. Save/reload and verify both occupied and empty slot locks are restored.

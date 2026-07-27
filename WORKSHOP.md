@@ -1,6 +1,6 @@
 # Pack & Sort — Steam Workshop Copy
 
-This file contains ready-to-paste copy and the release checklist for `v0.8.8`.
+This file contains ready-to-paste copy and the release checklist for `v0.8.9`.
 It is not loaded by the mod.
 
 ## Title
@@ -56,8 +56,6 @@ configurable, but the default setup only uses F7 and F8.
 [table]
 [tr][th]Setting[/th][th]Choices[/th][th]Default[/th][/tr]
 [tr][td]Inventory Size[/td][td]Vanilla 15 / Expanded 24[/td][td]Expanded 24[/td][/tr]
-[tr][td]Inventory Layout (per player)[/td][td]Vanilla Single Row / Safe 2 x 12[/td][td]Safe 2 x 12[/td][/tr]
-[tr][td]Inventory UI Scale (per player)[/td][td]Small / Compact / Large[/td][td]Compact[/td][/tr]
 [tr][td]Bag / Armor / Accessory slots[/td][td]Each enabled separately[/td][td]Enabled[/td][/tr]
 [tr][td]Sort Mode[/td][td]Compact Only / Category Sort[/td][td]Category Sort[/td][/tr]
 [tr][td]Merge Stacks on Sort[/td][td]Disabled / Enabled[/td][td]Enabled[/td][/tr]
@@ -67,9 +65,9 @@ configurable, but the default setup only uses F7 and F8.
 [tr][td]Debug Mode[/td][td]Off / Log Only / Chat + Log[/td][td]Off[/td][/tr]
 [/table]
 
-All action hotkeys are configurable. Advanced host defaults can assign each of
-the 13 sort categories a priority from 1 (first) to 13 (last); each player can
-then keep separate persistent orders for the in-game preset tabs.
+All action hotkeys are configurable. HUD layout, HUD scale, category order,
+preset selection, and Sort Bag Too are managed in game from the F8 panel and
+saved per player.
 
 [h2]Quick Stack behavior[/h2]
 
@@ -85,13 +83,12 @@ validated by the server.
 
 [h2]Validation[/h2]
 
-Current Workshop refresh target: [b]v0.8.8[/b]. All Lua sources and the clean
-runtime package passed syntax and checksum validation on 24 July 2026.
-Automated sorting regression tests passed on the preceding v0.8.7 code; v0.8.8
-only adds diagnostics and aligns missing-value fallbacks with the defaults shown
-in the Mods screen. The v0.5.0 multiplayer core was previously validated with
-host, dedicated-server, and three-player coverage including late join,
-reconnect, death/revive, bag operations, and Forest/Caves travel.
+Current Workshop update target: [b]v0.8.9[/b]. The local Workshop test copy was
+exercised in game on 27 July 2026: the slot-lock indicator, Vanilla 15
+inventory, 2 x 12 HUD, F8 settings panel, and simplified Mods configuration
+screen were checked without observed Lua errors. This update does not change
+the server-authoritative sorting or multiplayer protocol core already exercised
+by the public v0.8.8 build.
 
 [h2]Compatibility[/h2]
 
@@ -114,40 +111,27 @@ https://github.com/dbilici/dst-pack-sort
 
 ## Change notes
 
-[h1]v0.8.8[/h1]
+[h1]v0.8.9[/h1]
 
 [list]
-[*]Added PACK_SORT_DEBUG() for a compact protocol, layout, slot, action, hotkey, and debug-mode report.
-[*]Aligned missing configuration fallbacks with the defaults shown in the Mods screen.
-[*]Fixed an F8 category order panel stack overflow caused by row focus changes during panel refresh.
-[*]Made F8 category drag/drop more forgiving when releasing quickly or near row edges.
-[*]Added a scaled Vanilla Single Row layout for expanded 24-slot inventories.
-[*]Kept Safe 2 x 12 as the compact two-row option for players who prefer it.
-[*]Made inventory HUD layout and scale client-local preferences instead of server-wide world settings.
-[*]Polished the F8 category order panel with drag/drop reordering and simpler Apply/Reset controls.
-[*]Added F8 panel controls for switching local HUD layout and cycling inventory UI scale in game.
-[*]Added the in-game category order panel with Default, Combat, Building, Survivor, and Anti Drop presets.
-[*]Added per-player persistent sort preferences and editable preset tabs.
-[*]Added Sort Bag Too, so the main sort hotkey can also sort the equipped bag in the same request.
-[*]Changed default active hotkeys to F7 for sort and F8 for the sort-order panel.
-[*]Made separate bag-only sort and Quick Stack configurable but inactive by default.
-[*]Improved category classification using DST's native crafting filters.
-[*]Added feedback sounds for changed sorts, slot-lock toggles, and successful Apply actions.
-[*]Hardened sorting stability for mixed condition-tracked and condition-less items.
+[*]Redesigned the F8 sort-settings panel with a cleaner, more compact layout.
+[*]Replaced the red slot-lock badge with a small transparent lock icon aligned to the slot's upper-right corner.
+[*]Fixed the Vanilla 15 inventory background when optional equipment slots are enabled.
+[*]Hidden inactive HUD layout and scale controls from F8 while Vanilla 15 is active.
+[*]Removed redundant HUD and category-priority options from the Mods configuration screen.
+[*]Kept HUD layout and scale in F8 and migrated existing client preferences to a dedicated local save.
+[*]Standardized the in-game author credit as k0za1ak.
 [/list]
 
-Validated with automated sorting regression coverage. An earlier `v0.8.7` Workshop copy
-was uploaded and passed a host smoke test on 2026-07-20, but the 2026-07-23
-release audit found that the downloaded copy does not contain the final
-drag/drop reliability changes or the `v0.8.8` diagnostics currently on `main`.
-Re-upload the clean source
-package and keep this pre-1.0 build Friends Only until the refreshed
-subscribed-copy checks are complete.
+Validated with an in-game local Workshop test copy on 27 July 2026. Upload the
+clean v0.8.9 package to the existing Workshop item, then verify the downloaded
+subscribed copy before tagging the release.
 
 ## Workshop visibility policy
 
-Keep all pre-1.0 builds **Friends Only** while features and compatibility are
-still evolving. Switch to **Public** with the stable `v1.0.0` release.
+Pack & Sort is already Public. Update the existing Workshop item without
+changing its visibility; do not delete or recreate it. Keep the checksum-backed
+v0.8.9 package available for rollback.
 
 ## Preview and screenshot plan
 
@@ -155,10 +139,11 @@ Use a square preview image that remains legible at thumbnail size. Recommended
 screenshot order:
 
 1. Compact 24-slot inventory plus the three dedicated equipment slots.
-2. Before/after main-inventory category sort.
-3. A locked slot with its overlay visible.
-4. Equipped bag before/after bag sort.
-5. Quick Stack before/after, showing that no new item type enters the bag.
+2. The clean Sort It Your Way promotional image from `_workshop_assets`.
+3. Before/after main-inventory category sort.
+4. A locked slot with its overlay visible.
+5. Equipped bag before/after bag sort.
+6. Quick Stack before/after, showing that no new item type enters the bag.
 
 Do not use debug chat or developer overlays in the Workshop screenshots.
 
@@ -166,30 +151,28 @@ Do not use debug chat or developer overlays in the Workshop screenshots.
 
 - [x] Subscribe/upload account owns the Workshop item.
 - [x] Mod folder contains no save data, logs, `.DS_Store`, or development cache.
-- [x] `modinfo.lua` reports `0.8.8` and API version 10.
+- [x] `modinfo.lua` reports `0.8.9`, author `k0za1ak`, and API version 10.
 - [x] Preview image and screenshots match the current expanded inventory layouts.
-- [x] Workshop description and change notes are pasted from this file.
-- [x] Visibility remains Friends Only for this pre-1.0 release.
-- [x] Automated sorting regression suite passes.
-- [x] Upload an earlier `v0.8.7` build as Friends Only.
-- [ ] Upload the clean current `v0.8.8` source package so the Workshop copy
-  includes the final drag/drop reliability changes and diagnostics.
-- [ ] Host smoke test passes after the refreshed copy is subscribed.
+- [x] Workshop description and v0.8.9 change notes are ready in this file.
+- [x] Local in-game checks passed for the lock, HUD, F8 panel, and Mods screen.
+- [x] Build and checksum the clean v0.8.9 runtime package.
+- [ ] Upload v0.8.9 to the existing Public Workshop item.
+- [ ] Host smoke test passes after the updated subscribed copy is downloaded.
 - [ ] Master and Caves load the refreshed subscribed copy without Lua errors.
 - [ ] If another player is available, confirm the subscribed copy joins cleanly.
-- [ ] Confirm late join, reconnect and Forest/Caves travel on `v0.8.8`.
+- [ ] Confirm late join, reconnect and Forest/Caves travel on `v0.8.9`.
 
-## v0.8.8 release checklist
+## v0.8.9 release checklist
 
-- [x] Update source version references to `0.8.8`.
-- [x] Add v0.8.8 change notes.
-- [ ] Upload as Friends Only.
-- [ ] Re-upload and smoke test the current clean source package.
+- [x] Update source version references to `0.8.9`.
+- [x] Change the `modinfo.lua` author field to `k0za1ak`.
+- [x] Add v0.8.9 change notes.
+- [x] Build the clean runtime package and checksums.
+- [ ] Upload to the existing Public item.
+- [ ] Download and smoke test the subscribed copy.
 - [ ] Confirm no `[Pack & Sort][WARN]` messages or Lua errors after that
-  refreshed upload.
-- [ ] Tag `v0.8.8` after the uploaded copy is verified.
-- [x] Keep pre-1.0 Workshop visibility restricted to Friends Only.
-- [ ] Change Workshop visibility to Public with `v1.0.0`.
+  update.
+- [ ] Tag `v0.8.9` after the uploaded copy is verified.
 
 ## RC validation record
 
