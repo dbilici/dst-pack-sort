@@ -402,7 +402,10 @@ local function EnsureSlotLockIndicator(slot)
 
     local Image = require("widgets/image")
     local indicator = slot:AddChild(Image(CRAFTING_ATLAS, "slot_fg_lock.tex"))
-    indicator:SetPosition(27, 20, 0)
+    -- slot_fg_lock is a full-slot overlay whose visible lock sits left and
+    -- above the texture's origin. Compensate for that internal padding so the
+    -- actual lock glyph lands inside the inventory slot's upper-right corner.
+    indicator:SetPosition(44, 0, 0)
     indicator:SetScale(0.45, 0.45, 1)
     indicator:SetClickable(false)
     indicator:Hide()
