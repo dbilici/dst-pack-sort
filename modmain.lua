@@ -16,7 +16,7 @@ local require = GLOBAL.require
 local MOD_NAME = modname
 
 local EQUIPSLOTS = GLOBAL.EQUIPSLOTS
-local HUD_ATLAS = GLOBAL.HUD_ATLAS
+local CRAFTING_ATLAS = GLOBAL.CRAFTING_ATLAS
 local TheNet = GLOBAL.TheNet
 
 local INVENTORY_BG_ATLAS = "images/inventory_bg.xml"
@@ -401,9 +401,9 @@ local function EnsureSlotLockIndicator(slot)
     end
 
     local Image = require("widgets/image")
-    local indicator = slot:AddChild(Image(HUD_ATLAS, "craft_slot_locked.tex"))
-    indicator:SetPosition(20, 20, 0)
-    indicator:SetScale(0.55, 0.55, 1)
+    local indicator = slot:AddChild(Image(CRAFTING_ATLAS, "slot_fg_lock.tex"))
+    indicator:SetPosition(16, 16, 0)
+    indicator:SetScale(0.45, 0.45, 1)
     indicator:SetClickable(false)
     indicator:Hide()
     slot._betterinventory_lock_indicator = indicator

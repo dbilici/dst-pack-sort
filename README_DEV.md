@@ -86,8 +86,8 @@ their relative order.
 
 Manual slot-lock checks:
 
-1. Hover an occupied slot and press `L`; verify the lock overlay appears and
-   repeated sorts leave the item in that slot.
+1. Hover an occupied slot and press `L`; verify the transparent lock-only
+   overlay appears inside the slot and repeated sorts leave the item there.
 2. Lock an empty slot and verify sorting leaves it empty.
 3. Press `L` again to unlock, then verify sorting may reuse the slot.
 4. Save/reload and verify both occupied and empty slot locks are restored.

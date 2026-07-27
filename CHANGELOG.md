@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Replaced the red slot-lock badge with DST's transparent lock-only icon and
+  moved the indicator inward so it stays inside the inventory slot.
+
 ## v0.8.8 - Diagnostics and configuration hardening (2026-07-24)
 
 - Added the `PACK_SORT_DEBUG()` console command for a compact runtime,
