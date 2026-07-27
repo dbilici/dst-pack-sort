@@ -402,7 +402,7 @@ local function EnsureSlotLockIndicator(slot)
 
     local Image = require("widgets/image")
     local indicator = slot:AddChild(Image(CRAFTING_ATLAS, "slot_fg_lock.tex"))
-    indicator:SetPosition(16, 16, 0)
+    indicator:SetPosition(27, 20, 0)
     indicator:SetScale(0.45, 0.45, 1)
     indicator:SetClickable(false)
     indicator:Hide()
