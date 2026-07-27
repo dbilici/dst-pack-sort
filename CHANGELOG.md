@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Restored a fitted inventory background for Vanilla 15 when optional equipment
+  slots are enabled, without changing DST's native slot order or spacing.
+- Hidden the inactive HUD layout and scale controls from the F8 panel while
+  Vanilla 15 is active, and clarified that their mod-configuration equivalents
+  apply only to Expanded 24.
 - Replaced the red slot-lock badge with DST's transparent lock-only icon and
   placed the indicator in the inventory slot's upper-right corner with a small
   inset.

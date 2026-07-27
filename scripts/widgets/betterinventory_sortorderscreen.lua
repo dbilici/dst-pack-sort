@@ -46,6 +46,8 @@ local SortOrderScreen = Class(Screen, function(self, current_serialized, default
         layout = hud_settings ~= nil and hud_settings.layout or "2x12",
         scale = hud_settings ~= nil and hud_settings.scale or 0.85,
     }
+    self.hud_controls_available = hud_settings == nil
+        or hud_settings.available ~= false
     self.hud_scale_options = hud_scale_options or {
         { label = "Small", value = 0.78 },
         { label = "Compact", value = 0.85 },
@@ -299,6 +301,16 @@ function SortOrderScreen:GetHudScaleLabel()
 end
 
 function SortOrderScreen:RefreshHudButtons()
+    if not self.hud_controls_available then
+        self.hud_label:Hide()
+        self.hud_layout_button:Hide()
+        self.hud_scale_button:Hide()
+        return
+    end
+
+    self.hud_label:Show()
+    self.hud_layout_button:Show()
+    self.hud_scale_button:Show()
     self.hud_layout_button:SetText("HUD: " .. self:GetHudLayoutLabel())
     self.hud_scale_button:SetText("SCALE: " .. self:GetHudScaleLabel():upper())
 
@@ -311,6 +323,10 @@ function SortOrderScreen:RefreshHudButtons()
 end
 
 function SortOrderScreen:ApplyHudSettings()
+    if not self.hud_controls_available then
+        return
+    end
+
     self:RefreshHudButtons()
     if self.on_hud_change ~= nil then
         self.on_hud_change({
@@ -321,12 +337,20 @@ function SortOrderScreen:ApplyHudSettings()
 end
 
 function SortOrderScreen:ToggleHudLayout()
+    if not self.hud_controls_available then
+        return
+    end
+
     self.hud_settings.layout = self.hud_settings.layout == "vanilla" and "2x12"
         or "vanilla"
     self:ApplyHudSettings()
 end
 
 function SortOrderScreen:CycleHudScale()
+    if not self.hud_controls_available then
+        return
+    end
+
     local current = tonumber(self.hud_settings.scale) or 0.85
     local next_index = 1
 

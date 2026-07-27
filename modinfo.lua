@@ -87,8 +87,8 @@ configuration_options = {
     },
     {
         name = "inventory_layout",
-        label = "Inventory Layout",
-        hover = "Vanilla keeps one scaled row for 24 slots. Safe 2 x 12 wraps expanded inventories into two rows.",
+        label = "Expanded 24 Layout",
+        hover = "Only affects Expanded 24. Single Row keeps all 24 slots in one row; Safe 2 x 12 wraps them into two rows.",
         client = true,
         options = {
             {description = "Vanilla Single Row", data = "vanilla"},
@@ -98,8 +98,8 @@ configuration_options = {
     },
     {
         name = "ui_scale",
-        label = "Inventory UI Scale",
-        hover = "Smaller values keep the expanded inventory bar from stretching across the screen.",
+        label = "Expanded 24 UI Scale",
+        hover = "Only affects Expanded 24. Smaller values keep the expanded inventory bar from stretching across the screen.",
         client = true,
         options = {
             {description = "Small", data = 0.78},

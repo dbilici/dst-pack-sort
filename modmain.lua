@@ -724,7 +724,7 @@ end
 local INVENTORY_BG_TEX = "inventory_bg.tex"
 local INVENTORY_BG_WIDTH = 1352
 local INVENTORY_BG_HEIGHT = 204
-local RepositionExpandedInventoryBar
+local RefreshInventoryBarLayout
 local UI_SCALE_OPTIONS = {
     { label = "Small", value = 0.78 },
     { label = "Compact", value = 0.85 },
@@ -735,6 +735,7 @@ local function GetInventoryHudSettings()
     return {
         layout = CONFIG.inventory_layout == "vanilla" and "vanilla" or "2x12",
         scale = UI_SCALE,
+        available = USE_EXPANDED_INVENTORY,
     }
 end
 
@@ -761,7 +762,7 @@ local function SaveClientInventoryHudSettings()
 end
 
 local function ApplyInventoryHudSettings(settings, should_save)
-    if type(settings) ~= "table" then
+    if not USE_EXPANDED_INVENTORY or type(settings) ~= "table" then
         return
     end
 
@@ -776,7 +777,7 @@ local function ApplyInventoryHudSettings(settings, should_save)
     end
 
     if ACTIVE_INVENTORY_BAR ~= nil then
-        RepositionExpandedInventoryBar(ACTIVE_INVENTORY_BAR)
+        RefreshInventoryBarLayout(ACTIVE_INVENTORY_BAR)
         if CONFIG.slot_lock_enabled then
             RefreshSlotLockVisuals()
         end
@@ -813,6 +814,85 @@ local function FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     -- hidden while we use our fitted custom background.
     if self.bgcover ~= nil and self.bgcover.Hide ~= nil then
         self.bgcover:Hide()
+    end
+end
+
+local function RestoreVanillaInventoryBar(self)
+    if USE_EXPANDED_INVENTORY or self.inv == nil then
+        return
+    end
+
+    -- Keep DST's native 15-slot ordering and spacing, but restore the shared
+    -- root scale and fit the background around every inventory/equipment slot.
+    -- The stock fixed-width background does not account for our optional extra
+    -- equipment slots and can leave the first slot outside its frame.
+    if self.root ~= nil and self.root.SetScale ~= nil then
+        self.root:SetScale(1, 1, 1)
+    end
+
+    local function GetRowOffset(row)
+        if row ~= nil and row.GetPosition ~= nil then
+            local row_position = row:GetPosition()
+            if row_position ~= nil then
+                return row_position.x or 0, row_position.y or 0
+            end
+        end
+        return 0, 0
+    end
+
+    local top_row_x, top_row_y = GetRowOffset(self.toprow)
+    local bottom_row_x, bottom_row_y = GetRowOffset(self.bottomrow)
+
+    local slot_half_size = 34
+    local min_x = 999999
+    local max_x = -999999
+    local min_y = 999999
+    local max_y = -999999
+
+    local function IncludeWidget(widget, row_x, row_y, half_size, reset_scale)
+        if widget == nil or widget.GetPosition == nil then
+            return
+        end
+
+        if reset_scale and widget.SetScale ~= nil then
+            widget:SetScale(1, 1, 1)
+        end
+
+        local position = widget:GetPosition()
+        if position ~= nil then
+            local x = row_x + (position.x or 0)
+            local y = row_y + (position.y or 0)
+            min_x = math.min(min_x, x - half_size)
+            max_x = math.max(max_x, x + half_size)
+            min_y = math.min(min_y, y - half_size)
+            max_y = math.max(max_y, y + half_size)
+        end
+    end
+
+    for slot_index, slot in pairs(self.inv) do
+        if type(slot_index) == "number" then
+            IncludeWidget(slot, top_row_x, top_row_y, slot_half_size, true)
+        end
+    end
+
+    if self.equip ~= nil then
+        for _, slot in pairs(self.equip) do
+            IncludeWidget(slot, top_row_x, top_row_y, slot_half_size, true)
+        end
+    end
+
+    if self.backpackinv ~= nil then
+        for slot_index, slot in pairs(self.backpackinv) do
+            if type(slot_index) == "number" then
+                IncludeWidget(slot, bottom_row_x, bottom_row_y, slot_half_size, true)
+            end
+        end
+    end
+
+    IncludeWidget(self.inspectcontrol, top_row_x, top_row_y, 42, false)
+
+    if min_x < max_x and min_y < max_y then
+        FitInventoryBarBackground(self, min_x, max_x, min_y, max_y)
     end
 end
 
@@ -962,7 +1042,8 @@ local function Reposition2x12InventoryBar(self)
     end
 end
 
-function RepositionExpandedInventoryBar(self)
+function RefreshInventoryBarLayout(self)
+    RestoreVanillaInventoryBar(self)
     RepositionScaledSingleRowInventoryBar(self)
     Reposition2x12InventoryBar(self)
 end
@@ -987,7 +1068,7 @@ AddClassPostConstruct("widgets/inventorybar", function(self)
             function InventoryBarClass:Rebuild(...)
                 Rebuild_Base(self, ...)
                 AddExtraEquipSlotsToInventoryBar(self)
-                RepositionExpandedInventoryBar(self)
+                RefreshInventoryBarLayout(self)
                 if self.owner == GLOBAL.ThePlayer then
                     ACTIVE_INVENTORY_BAR = self
                 end
@@ -1000,7 +1081,7 @@ AddClassPostConstruct("widgets/inventorybar", function(self)
         end
     end
 
-    RepositionExpandedInventoryBar(self)
+    RefreshInventoryBarLayout(self)
     if CONFIG.slot_lock_enabled then
         RefreshSlotLockVisuals()
     end
