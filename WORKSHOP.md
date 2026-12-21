@@ -135,7 +135,7 @@ v0.8.9 package available for rollback.
 
 ## Preview and screenshot plan
 
-Use a square preview image that remains legible at thumbnail size. Recommended
+Use `workshop_preview.png` as the square Workshop cover. Recommended
 screenshot order:
 
 1. Compact 24-slot inventory plus the three dedicated equipment slots.

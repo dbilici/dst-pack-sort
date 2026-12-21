@@ -3,6 +3,8 @@
 Pack & Sort is an all-clients Don't Starve Together mod that expands and
 organizes the inventory while keeping item movement server-authoritative.
 
+![Pack & Sort](workshop_preview.png)
+
 ## Release status
 
 `v0.8.9` is public on Steam Workshop and is the current GitHub release. It
